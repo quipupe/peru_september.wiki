@@ -221,19 +221,25 @@ https://nextstrain.org/community/quipupe/peru_september
 ## NextStrain
 Al observar el portal NextStrain desde el enlace de arriba o localmente (generado por Augur/Auspice) podemos ver de varias maneras los datos.
 Por fecha de muestreo:
+
 ![image](https://user-images.githubusercontent.com/65085733/94349277-95ece200-0008-11eb-8ab3-72df759494c3.png)
 
 Por ubicación geográfica:
+
 ![image](https://user-images.githubusercontent.com/65085733/94349307-d64c6000-0008-11eb-8268-e94f60b3833e.png)
 
 Por linaje (según la clasificación Pangolin)
+
 ![image](https://user-images.githubusercontent.com/65085733/94349318-03990e00-0009-11eb-8f8f-5eb0438c250a.png)
 
 Incluso, es posible ver la distribución de mutaciones entre los linajes virales. Por ejemplo, la mutación D614G en la proteína Spike
+
 ![image](https://user-images.githubusercontent.com/65085733/94349342-25929080-0009-11eb-9d6a-766ef7443a65.png)
 
 También es posible seguir la posible ruta de transmisión viral dentro del país
+
 ![image](https://user-images.githubusercontent.com/65085733/94349398-b0738b00-0009-11eb-911c-a1629fb551b3.png)
 
 o ver la acumulación de mutaciones en distintos genes
+
 ![image](https://user-images.githubusercontent.com/65085733/94349420-e7e23780-0009-11eb-9bb1-832c0a15e6eb.png)
