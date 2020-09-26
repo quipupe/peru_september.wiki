@@ -57,19 +57,6 @@ output <- output2
 head(output)
 #View(output)
 
-#Cambiar nombres incorrectos
-#solo de ejemplo para otras ciudades, no utilizar en el caso de Peru
-#output$region[output$region== "ParanÃ¡"] <- "Parana"
-#output$region[output$region== "SÃ£o Paulo"] <- "Sao Paulo"
-#output$region[output$region== "Amazonas State"] <- "Amazonas"
-#output$region[output$region== "CearÃ¡"] <- "Ceara"
-#output$region[output$region== "GoiÃ¡s"] <- "Goiais"
-#output$region[output$region== "Ciudad Autonoma de Buenos Aires"] <- "Buenos Aires"
-#output$region[output$region== "MaranhÃ£o"] <- "Maranhao"
-#output$region[output$region== "Minas gerais"] <- "Minas Gerais"
-#output$region[output$region== "Amazonas State"] <- "Amazonas"
-#output$region[output$region== "Cienaga De Oro"] <- "Cienaga"
-
 #Cambiar los nombres de otras variables
 output$gender[output$gender== "male "] <- "Male"
 output$gender[output$gender== "male"] <- "Male"
@@ -104,3 +91,132 @@ table(output$region)
 #Guardar el output
 write.table(output, file = 'metadata2.tsv', quote = F, row.names = F, sep = "\t")
 ```
+### Preparando los datos en Linux
+Usamos la terminal para poder eliminar ciertas características de los nombres. En particular borraremos información redundante como hCoV-19/Peru/ y estandarizamos que los nombres de las secuencias coincidan en el ``fasta`` y en el ``tsv``.
+
+```
+# Contar cuantas secuencias tenemos (227)
+grep -c ">" gisaid_hcov-19_2020_09_23_19.fasta
+
+#Los nombres de las secuencias son parecidos a este
+>hCoV-19/Peru/LIM-010/2020|EPI_ISL_415787|2020-03-10
+
+#Elminar todo lo que se encuentre después de la barra p pipe "|" en los nombres de las secuencias, hCoV-19/ y /2020
+cat gisaid_hcov-19_2020_09_23_19.fasta | sed -r 's/\|.*//g' | sed 's/hCoV-19\/Peru\///g' | sed 's/\/2020//g' > sequences.fasta
+#De esta manera llegamos al archivo sequences.fasta que se encuentra en la carpeta compartida
+```
+
+### Configurar directorios
+Se debe crear cuatro carpetas
+```
+mkdir config
+mkdir data
+mkdir results
+mkdir auspice
+```
+La metadata y las secuencias fasta van a ``data``, ``config`` debe tener el genoma de referencia ``coronavirus.gb`` y además se deben crear dos archivos ``colors.tsv`` y ``lat_longs.tsv``. En ``config`` también debe ir el archivo ``auspice_config.json``. Los archivos se encuentran en el Google Drive en la carpeta ``config``. 
+```
+#colors.tsv
+region	Lima	#ffbfb5
+region	Huanuco	#009e73
+region	Ica	#0072b2
+region	Arequipa	#cc79a7
+region	Lambayeque	#0072b2
+region	Loreto	#009e73
+region	Cusco	#cc79a7
+region	Ancash	#cc79a7
+region	Junin	#cc79a7
+region	La Libertad	#0072b2
+region	Cajamarca	#cc79a7
+region	Callao	#0072b2
+region	Ucayali	#009e73
+
+#lat_longs.tsv
+region	Lima	-12.04318	-77.02824
+region	Huanuco	-9.93062	-76.24223
+region	Ica	-14.0639	-75.7292
+region	Arequipa	-16.39889	-71.535
+region	Lambayeque	-6.70111	-79.90611
+region	Loreto	-3.75	-73.2444
+region	Cusco	-13.52264	-71.96734
+region	Ancash	-9.52779	-77.5277
+region	Junin	-11.15895	-75.99304
+region	La Libertad	-9.63306	-77.7417
+region	Cajamarca	-7.15639	-78.5156
+region	Callao	-12.0542	-77.1289
+region	Ucayali	-8.37915	-74.55387
+``` 
+
+## Augur
+Para instalar augur sigue los pasos en este enlace: https://nextstrain.org/docs/getting-started/local-installation#install-augur--auspice-with-conda-recommended o este enlace: https://docs.nextstrain.org/projects/augur/en/stable/installation/installation.html
+o si estás en Linux, prueba:
+```
+curl http://data.nextstrain.org/nextstrain.yml --compressed -o nextstrain.yml
+conda env create -f nextstrain.yml
+conda activate nextstrain
+npm install --global auspice
+
+# Si están instalados correctamente, estos comandos deberían funcionar
+augur -h
+auspice -h
+
+# Para salir del ambiente conda
+conda deactivate
+```
+
+Es preferible usar el ambiente ``miniconda`` o ``conda``. También deberás tener instalado el programa ``mafft`` para realizar los alineamientos, usar las instrucciones en este enlace: https://mafft.cbrc.jp/alignment/software/source.html o este otro enlace: https://mafft.cbrc.jp/alignment/software/installation_without_root.html si no tienes permiso de administrador.
+
+Para construir los árboles necesitaras ``IQ-TREE`` el cual puede ser obtenido desde aqui: http://www.iqtree.org/#download
+
+### Nota importante
+En general, debes ubicar la carpeta donde se encuentre el archivo ejecutable del programa, escribir ``pwd`` esa dirección, por ejemplo para mí normalmente es ``/home/quipu/carpeta_del_programa`` Esta dirección debe ser copiada luego abrir el archivo ``bashrc`` usando ``nano ~/.bashrc`` y al final de este archivo colocar este código ``export PATH=$PATH:/home/quipu/carpeta_del_programa`` que le dice a Linux donde está el ejecutable (PATH). Cada vez que se instale un programa nuevo se debería agregarlo al PATH. Finalmente para que pueda ser usado desde cualquier lugar, se ejecuta ``source ~/.bashrc``.
+
+Los comandos de ``augur`` están acá
+https://docs.nextstrain.org/projects/augur/en/stable/usage/cli/cli.html
+
+### Paso 0. (opcional) Filtrar las secuencias por region
+```
+#Este comando no es necesario por ahora, solo servirá cuando tengamos más representación de genomas de Peru
+augur filter   --sequences data/sequences.fasta   --metadata data/metadata.tsv   --output results/filtered.fasta   --group-by region year month --sequences-per-group 50  
+```
+### Paso 1. Alinear las secuencias
+```
+augur align   --sequences results/filtered.fasta   --reference-sequence config/coronavirus.gb   --output results/aligned.fasta   --fill-gaps  --nthreads 8
+
+Nos mostrará que hay varias secuencias que no se corresponden bien con el genoma de referencia.
+Este proceso debe ser repetido varias veces, yo encontré hasta 53 secuencias que deben ser excluidas y están en dropped_strains.txt. Esto significa que si solo filtraste 10 secuencias debes fijarte que el archivo .txt tenga 53 secuencias y volver a repetir el filtrado y el alineamiento. El nuevo filtro me da unas 602 secuencias.
+```
+### Construir el árbol filogenético
+```
+augur tree   --alignment results/aligned.fasta   --output results/tree_raw.nwk   --nthreads 8 
+```
+### Calibrar el árbol
+Este paso demora un poco más que los demás
+```
+augur refine   --tree results/tree_raw.nwk   --alignment results/aligned.fasta   --metadata data/metadata.tsv   --output-tree results/tree.nwk   --output-node-data results/branch_lengths.json   --timetree   --coalescent skyline --clock-rate 0.0008 --clock-std-dev 0.0004 --root China/Wuhan01   --date-confidence   --date-inference marginal   --clock-filter-iqd 4
+```
+### Reconstruir características ancestrales
+```
+augur traits   --tree results/tree.nwk   --metadata data/metadata.tsv   --output results/traits.json   --columns region --confidence  
+```
+### Reconstruir secuencias ancestrales
+```
+augur ancestral   --tree results/tree.nwk   --alignment results/aligned.fasta   --output-node-data results/nt_muts.json   --inference joint
+```
+### Traducir las secuencias a amino ácidos
+```
+augur translate   --tree results/tree.nwk   --ancestral-sequences results/nt_muts.json   --reference-sequence config/coronavirus.gb   --output results/aa_muts.json
+```
+### Exportar usando Augur
+```
+augur export v2   --tree results/tree.nwk   --metadata data/metadata.tsv   --node-data results/branch_lengths.json               results/traits.json               results/nt_muts.json               results/aa_muts.json   --colors config/colors.tsv   --lat-longs config/lat_longs.tsv   --auspice-config config/auspice_config.json   --output auspice/coronavirus.json 
+```
+## Auspice
+### Observar con Auspice
+```
+auspice.js view --datasetDir auspice/
+```
+Los resultados pueden verse localmente luego de correr ``auspice`` http://localhost:4000 
+
+o en esta web
+https://nextstrain.org/community/quipupe/south_america_region
