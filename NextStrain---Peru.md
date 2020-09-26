@@ -163,7 +163,6 @@ auspice -h
 # Para salir del ambiente conda
 conda deactivate
 ```
-
 Es preferible usar el ambiente ``miniconda`` o ``conda``. También deberás tener instalado el programa ``mafft`` para realizar los alineamientos, usar las instrucciones en este enlace: https://mafft.cbrc.jp/alignment/software/source.html o este otro enlace: https://mafft.cbrc.jp/alignment/software/installation_without_root.html si no tienes permiso de administrador.
 
 Para construir los árboles necesitaras ``IQ-TREE`` el cual puede ser obtenido desde aqui: http://www.iqtree.org/#download
@@ -181,19 +180,17 @@ augur filter   --sequences data/sequences.fasta   --metadata data/metadata.tsv  
 ```
 ### Paso 1. Alinear las secuencias
 ```
-augur align   --sequences results/filtered.fasta   --reference-sequence config/coronavirus.gb   --output results/aligned.fasta   --fill-gaps  --nthreads 8
+augur align   --sequences data/sequences.fasta   --reference-sequence config/coronavirus.gb   --output results/aligned.fasta   --fill-gaps  --nthreads 8
 
-Nos mostrará que hay varias secuencias que no se corresponden bien con el genoma de referencia.
-Este proceso debe ser repetido varias veces, yo encontré hasta 53 secuencias que deben ser excluidas y están en dropped_strains.txt. Esto significa que si solo filtraste 10 secuencias debes fijarte que el archivo .txt tenga 53 secuencias y volver a repetir el filtrado y el alineamiento. El nuevo filtro me da unas 602 secuencias.
 ```
-### Construir el árbol filogenético
+### Paso 2. Construir el árbol filogenético
 ```
 augur tree   --alignment results/aligned.fasta   --output results/tree_raw.nwk   --nthreads 8 
 ```
 ### Calibrar el árbol
 Este paso demora un poco más que los demás
 ```
-augur refine   --tree results/tree_raw.nwk   --alignment results/aligned.fasta   --metadata data/metadata.tsv   --output-tree results/tree.nwk   --output-node-data results/branch_lengths.json   --timetree   --coalescent skyline --clock-rate 0.0008 --clock-std-dev 0.0004 --root China/Wuhan01   --date-confidence   --date-inference marginal   --clock-filter-iqd 4
+augur refine   --tree results/tree_raw.nwk   --alignment results/aligned.fasta   --metadata data/metadata.tsv   --output-tree results/tree.nwk   --output-node-data results/branch_lengths.json   --timetree   --coalescent skyline --clock-rate 0.00074 --clock-std-dev 0.0004 --date-confidence   --date-inference marginal   --clock-filter-iqd 4
 ```
 ### Reconstruir características ancestrales
 ```
@@ -216,7 +213,12 @@ augur export v2   --tree results/tree.nwk   --metadata data/metadata.tsv   --nod
 ```
 auspice.js view --datasetDir auspice/
 ```
-Los resultados pueden verse localmente luego de correr ``auspice`` http://localhost:4000 
+Los resultados pueden verse localmente luego de correr ``auspice`` en esta dirección: http://localhost:4000 
 
 o en esta web
-https://nextstrain.org/community/quipupe/south_america_region
+https://nextstrain.org/community/quipupe/peru_september
+
+## NextStrain
+Al observar el portal NextStrain desde el enlace de arriba o localmente (generado por Augur/Auspice) podemos ver de varias maneras los datos
+![image](https://user-images.githubusercontent.com/65085733/94349277-95ece200-0008-11eb-8ab3-72df759494c3.png)
+
