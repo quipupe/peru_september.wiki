@@ -243,3 +243,7 @@ También es posible seguir la posible ruta de transmisión viral dentro del paí
 o ver la acumulación de mutaciones en distintos genes
 
 ![image](https://user-images.githubusercontent.com/65085733/94349420-e7e23780-0009-11eb-9bb1-832c0a15e6eb.png)
+
+Además, se puede estimar la tasa de sustituciones en las muestras peruanas
+
+![image](https://user-images.githubusercontent.com/65085733/94349647-211ba700-000c-11eb-8057-02ad88061bf6.png)
