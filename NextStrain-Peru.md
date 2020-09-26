@@ -187,29 +187,29 @@ augur align   --sequences data/sequences.fasta   --reference-sequence config/cor
 ```
 augur tree   --alignment results/aligned.fasta   --output results/tree_raw.nwk   --nthreads 8 
 ```
-### Calibrar el árbol
+### Paso 3. Calibrar el árbol
 Este paso demora un poco más que los demás
 ```
 augur refine   --tree results/tree_raw.nwk   --alignment results/aligned.fasta   --metadata data/metadata.tsv   --output-tree results/tree.nwk   --output-node-data results/branch_lengths.json   --timetree   --coalescent skyline --clock-rate 0.00074 --clock-std-dev 0.0004 --date-confidence   --date-inference marginal   --clock-filter-iqd 4
 ```
-### Reconstruir características ancestrales
+### Paso 4. Reconstruir características ancestrales
 ```
 augur traits   --tree results/tree.nwk   --metadata data/metadata.tsv   --output results/traits.json   --columns region --confidence  
 ```
-### Reconstruir secuencias ancestrales
+### Paso 5. Reconstruir secuencias ancestrales
 ```
 augur ancestral   --tree results/tree.nwk   --alignment results/aligned.fasta   --output-node-data results/nt_muts.json   --inference joint
 ```
-### Traducir las secuencias a amino ácidos
+### Paso 6. Traducir las secuencias a amino ácidos
 ```
 augur translate   --tree results/tree.nwk   --ancestral-sequences results/nt_muts.json   --reference-sequence config/coronavirus.gb   --output results/aa_muts.json
 ```
-### Exportar usando Augur
+### Paso 7. Exportar usando Augur
 ```
 augur export v2   --tree results/tree.nwk   --metadata data/metadata.tsv   --node-data results/branch_lengths.json               results/traits.json               results/nt_muts.json               results/aa_muts.json   --colors config/colors.tsv   --lat-longs config/lat_longs.tsv   --auspice-config config/auspice_config.json   --output auspice/coronavirus.json 
 ```
 ## Auspice
-### Observar con Auspice
+### Paso 8. Observar con Auspice
 ```
 auspice.js view --datasetDir auspice/
 ```
