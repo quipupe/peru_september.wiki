@@ -3,6 +3,8 @@ Welcome to the peru_september wiki!
 Este tutorial fue escrito por Pedro E. Romero ``pedro.romero(arroba)upch.pe``
 Twitter: ``@quipupe``, y con la colaboración con Diego Cuicapuza (UPCH) y Luis Solis (UNMSM).
 
+Código original de Nextstrain: https://github.com/quipupe/peru_september/wiki/NextStrain-Peru
+
 # Análisis de muestras de Perú al 23 de setiembre 2020
 ### Preparando los datos de GISAID en Excel y RStudio
 Obtener las muestras de GISAID, al 23 de setiembre 2020, 227 genomas de buena calidad.
