@@ -5,7 +5,7 @@ Twitter: ``@quipupe``,
 
 Colaboración: Diego Cuicapuza (UPCH) y Luis Solis (UNMSM).
 
-Citar como: Romero PE, Cuicapuza, D, Solis D. 2020. Nexstrain Peru. https://github.com/quipupe/peru_september/wiki/NextStrain-Peru
+Citar como: ``Romero PE, Cuicapuza, D, Solis D. 2020. Nexstrain Peru. https://github.com/quipupe/peru_september/wiki/NextStrain-Peru``
 
 # Análisis de muestras de Perú al 23 de setiembre 2020
 ### Preparando los datos de GISAID en Excel y RStudio
